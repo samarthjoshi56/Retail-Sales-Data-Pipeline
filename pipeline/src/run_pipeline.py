@@ -12,16 +12,16 @@ from dotenv import load_dotenv
 
 from transform import transform_sales
 
-ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[2]\nPIPELINE_ROOT = Path(__file__).resolve().parents[1]
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger("retail_pipeline")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--input", default=str(ROOT / "data" / "raw" / "sales.csv"))
+    parser.add_argument("--input", default=str(PIPELINE_ROOT / "data" / "raw" / "sales.csv"))
     args = parser.parse_args()
-    load_dotenv(ROOT / ".env")
+    load_dotenv(REPO_ROOT / ".env")
     database_url = os.getenv("DATABASE_URL")
     if not database_url:
         raise RuntimeError("DATABASE_URL is not set. Copy .env.example to .env.")
@@ -48,7 +48,7 @@ def main() -> None:
             )
     logger.info("Load complete. %s rows upserted.", len(clean))
     if not rejected.empty:
-        reject_path = ROOT / "data" / "rejected" / "sales_rejected.csv"
+        reject_path = PIPELINE_ROOT / "data" / "rejected" / "sales_rejected.csv"
         reject_path.parent.mkdir(parents=True, exist_ok=True)
         rejected.to_csv(reject_path, index=False)
         logger.warning("Saved %s rejected rows to %s", len(rejected), reject_path)
