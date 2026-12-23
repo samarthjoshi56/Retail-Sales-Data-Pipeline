@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - run: npm install
       - run: npm run build
 
@@ -22,6 +22,27 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
-      - run: pip install -r pipeline/requirements.txt pytest
+          python-version: '3.12'
+      - run: pip install -r pipeline/requirements.txt -r backend/requirements.txt pytest
       - run: PYTHONPATH=pipeline/src pytest pipeline/tests -q
+      - run: python -m compileall -q backend pipeline/src
+      - run: python -c "from backend.main import app; print(app.title)"
+
+  local-stack-integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start PostgreSQL and API
+        run: docker compose up -d --build db api
+      - name: Load sample CSV
+        run: docker compose --profile tools run --rm pipeline
+      - name: Verify database-backed API
+        run: |
+          for attempt in $(seq 1 20); do
+            if curl --fail http://localhost:8000/api/health; then break; fi
+            sleep 3
+          done
+          curl --fail http://localhost:8000/api/dashboard?days=365
+      - name: Stop containers
+        if: always()
+        run: docker compose down -v
