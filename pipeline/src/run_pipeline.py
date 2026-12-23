@@ -12,7 +12,8 @@ from dotenv import load_dotenv
 
 from transform import transform_sales
 
-REPO_ROOT = Path(__file__).resolve().parents[2]\nPIPELINE_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[2]
+PIPELINE_ROOT = Path(__file__).resolve().parents[1]
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger("retail_pipeline")
 
